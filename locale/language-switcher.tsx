@@ -7,7 +7,7 @@ export function LanguageSwitcher() {
   const { locale, setLocale, t } = useTranslation()
 
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setLocale(e.target.value)
+    setLocale(e.target.value as any)
   }
 
   return (

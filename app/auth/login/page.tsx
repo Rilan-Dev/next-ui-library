@@ -3,12 +3,11 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Eye, EyeOff, User, Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTheme } from "next-themes"
-import { useAuth } from "@/contexts/auth-context"
 
 // Icons for the feature panels
 const DataCatalogIcon = () => (
@@ -69,14 +68,11 @@ const featurePanels = [
 
 export default function LoginPage() {
   const router = useRouter()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [activePanel, setActivePanel] = useState(0)
   const { theme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
-  const { login, error } = useAuth()
 
   // Set mounted state to true after component mounts to avoid hydration mismatch
   useEffect(() => {
@@ -95,14 +91,11 @@ export default function LoginPage() {
     e.preventDefault()
     setIsLoading(true)
 
-    try {
-      await login(email, password)
-      // Navigation is handled in the auth context
-    } catch (error) {
-      console.error("Login error:", error)
-    } finally {
+    // Simulate API call
+    setTimeout(() => {
       setIsLoading(false)
-    }
+      router.push("/dashboard")
+    }, 1500)
   }
 
   // Determine if we're in dark mode
@@ -123,8 +116,6 @@ export default function LoginPage() {
               Sign In
             </h1>
 
-            {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">{error}</div>}
-
             <form onSubmit={handleSubmit} className="space-y-8">
               <div className="relative">
                 <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
@@ -132,9 +123,7 @@ export default function LoginPage() {
                 </div>
                 <input
                   type="text"
-                  placeholder="Email*"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Login*"
                   className={cn(
                     "w-full pl-10 pr-3 py-3.5 rounded-md transition-all duration-300",
                     "focus:outline-none focus:ring-2 focus:border-transparent",
@@ -154,8 +143,6 @@ export default function LoginPage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password*"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   className={cn(
                     "w-full pl-10 pr-10 py-3.5 rounded-md transition-all duration-300",
                     "focus:outline-none focus:ring-2 focus:border-transparent",
