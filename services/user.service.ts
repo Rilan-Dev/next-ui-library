@@ -1,52 +1,36 @@
-"use client"
+import type { UserProfile } from "@/models/user"
+import { create } from "zustand"
 
-import { BehaviorSubject, type Observable } from "rxjs"
-import type { UserProfile } from "./auth.service"
+interface UserState {
+  userProfile: UserProfile | null
+  setUserProfile: (profile: UserProfile) => void
+  clearUserProfile: () => void
+  getRoleCode: () => number | null
+}
+
+export const useUserStore = create<UserState>((set, get) => ({
+  userProfile: null,
+  setUserProfile: (profile) => set({ userProfile: profile }),
+  clearUserProfile: () => set({ userProfile: null }),
+  getRoleCode: () => get().userProfile?.rolecode || null,
+}))
 
 class UserService {
-  private userProfileSubject = new BehaviorSubject<UserProfile | undefined>(undefined)
-  roleCode = 0
-
-  constructor() {
-    // Subscribe to user profile changes to update role code
-    this.userProfileSubject.subscribe((userProfile) => {
-      if (userProfile) {
-        this.roleCode = userProfile.rolecode
-      }
-    })
-  }
-
-  // Set user profile
   setUserProfile(userData: UserProfile): void {
-    this.userProfileSubject.next(userData)
+    useUserStore.getState().setUserProfile(userData)
   }
 
-  // Get user profile as observable
-  getUserProfile$(): Observable<UserProfile | undefined> {
-    return this.userProfileSubject.asObservable()
+  getUserProfile(): UserProfile | null {
+    return useUserStore.getState().userProfile
   }
 
-  // Get user profile (alias for getUserProfile$)
-  get userProfile(): Observable<UserProfile | undefined> {
-    return this.userProfileSubject.asObservable()
+  clearUserProfile(): void {
+    useUserStore.getState().clearUserProfile()
   }
 
-  // Check if user is logged in
   isLoggedIn(): boolean {
-    return this.userProfileSubject.value !== undefined
+    return !!useUserStore.getState().userProfile
   }
 }
 
-// Export a singleton instance
 export const userService = new UserService()
-
-// React hook for using user service
-export function useUser() {
-  return {
-    setUserProfile: userService.setUserProfile.bind(userService),
-    getUserProfile$: userService.getUserProfile$.bind(userService),
-    userProfile: userService.userProfile,
-    isLoggedIn: userService.isLoggedIn.bind(userService),
-    roleCode: userService.roleCode,
-  }
-}

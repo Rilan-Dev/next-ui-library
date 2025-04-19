@@ -20,14 +20,7 @@ interface LocaleProviderProps {
 }
 
 export function LocaleProvider({ children, defaultLocale = "en" }: LocaleProviderProps) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    // Try to get the locale from localStorage if we're in the browser
-    if (typeof window !== "undefined") {
-      const savedLocale = localStorage.getItem("locale") as Locale
-      return savedLocale || defaultLocale
-    }
-    return defaultLocale
-  })
+  const [locale, setLocaleState] = useState<Locale>(defaultLocale)
 
   // Determine text direction based on locale
   const dir = locale === "ar" ? "rtl" : "ltr"
@@ -44,17 +37,17 @@ export function LocaleProvider({ children, defaultLocale = "en" }: LocaleProvide
   // Translation function
   const t = (key: string): string => {
     const keys = key.split(".")
-    let value = translations[locale]
+    let value: any = translations[locale as keyof typeof translations] || {}
 
     for (const k of keys) {
       if (value && typeof value === "object" && k in value) {
-        value = value[k]
+        value = value[k as keyof typeof value]
       } else {
         // Fallback to English or return the key itself if not found
-        let fallback = translations["en"]
+        let fallback: any = translations["en"]
         for (const fk of keys) {
           if (fallback && typeof fallback === "object" && fk in fallback) {
-            fallback = fallback[fk]
+            fallback = fallback[fk as keyof typeof fallback]
           } else {
             return key
           }
