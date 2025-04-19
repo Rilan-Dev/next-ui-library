@@ -1,11 +1,9 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { ThemeProvider } from "@/theme-provider"
-import { EnhancedThemeSwitcher } from "@/components/enhanced-theme-switcher"
 
 export const metadata: Metadata = {
-  title: "Authentication",
-  description: "Authentication pages for the application",
+  title: "Authentication - Next.js UI Component Library",
+  description: "Authentication pages for the Next.js UI Component Library",
 }
 
 export default function AuthLayout({
@@ -13,12 +11,5 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <ThemeProvider attribute="class" defaultTheme="default" enableSystem>
-      <div className="min-h-screen">
-        {children}
-        <EnhancedThemeSwitcher />
-      </div>
-    </ThemeProvider>
-  )
+  return <div className="min-h-screen">{children}</div>
 }

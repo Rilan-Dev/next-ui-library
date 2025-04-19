@@ -1,126 +1,123 @@
-"use client"
-
-import { BehaviorSubject, type Observable } from "rxjs"
+import type { MessageResponse, LoginCredentials } from "@/models/auth"
 import { apiService } from "./api.service"
-import { useRouter } from "next/navigation"
-
-// Define interfaces
-export interface LoginResponse {
-  access: string
-  refresh: string
-  user: any
-}
-
-export interface UserProfile {
-  id: string
-  email: string
-  firstName: string
-  lastName: string
-  rolecode: number
-  [key: string]: any
-}
 
 class AuthService {
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(false)
-  private userProfileSubject = new BehaviorSubject<UserProfile | null>(null)
-  private authSecretKey = "Bearer Token"
+  private endpoint = "login"
 
-  constructor() {
-    // Initialize authentication state from storage
-    if (typeof window !== "undefined") {
-      const isAuthenticated = !!sessionStorage.getItem("access")
-      this.isAuthenticatedSubject.next(isAuthenticated)
-
-      // Try to load user profile from session storage
-      const userProfileStr = sessionStorage.getItem("userProfile")
-      if (userProfileStr) {
-        try {
-          const userProfile = JSON.parse(userProfileStr)
-          this.userProfileSubject.next(userProfile)
-        } catch (e) {
-          console.error("Failed to parse user profile from session storage", e)
-        }
-      }
-    }
-  }
-
-  // Login method
-  async login(credentials: { email: string; password: string }): Promise<LoginResponse> {
+  async login(credentials: LoginCredentials): Promise<MessageResponse> {
     try {
-      const response = await apiService.post<LoginResponse>("/auth/login", credentials)
-
-      // Store tokens and user data
-      this.setTokens(response.access, response.refresh)
-      this.setResponse(response)
-      this.updateAuthenticationStatus(true)
-
+      const response = await apiService.post<MessageResponse>(`${this.endpoint}/`, credentials)
+      this.setTokens(response.token.access, response.token.refresh)
       return response
     } catch (error) {
-      this.updateAuthenticationStatus(false)
+      console.error("Login error:", error)
       throw error
     }
   }
 
-  // Logout method
-  logout(): void {
+  async refreshToken(refreshToken: string): Promise<MessageResponse> {
+    return apiService.post<MessageResponse>("refresh/", {
+      refresh: refreshToken,
+    })
+  }
+
+  async logout(): Promise<void> {
+    // Clear tokens and state
     if (typeof window !== "undefined") {
+      // Clear from sessionStorage
       sessionStorage.removeItem("access")
       sessionStorage.removeItem("refresh")
       sessionStorage.removeItem("setresponse")
-      sessionStorage.removeItem("userProfile")
-      localStorage.removeItem(this.authSecretKey)
+
+      // Clear from localStorage
+      localStorage.removeItem("Bearer Token")
       localStorage.removeItem("loggedInUser")
       localStorage.removeItem("rolecode")
 
-      this.updateAuthenticationStatus(false)
-      this.userProfileSubject.next(null)
+      // Clear cookies (client-side)
+      document.cookie = "access=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+      document.cookie = "refresh=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+      document.cookie = "Bearer Token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
     }
   }
 
-  // Check if user is logged in
-  isLoggedIn(): boolean {
-    return typeof window !== "undefined" ? !!sessionStorage.getItem("access") : false
-  }
-
-  // Get authentication state as observable
-  isAuthenticated(): Observable<boolean> {
-    return this.isAuthenticatedSubject.asObservable()
-  }
-
-  // Update authentication state
-  updateAuthenticationStatus(isAuthenticated: boolean): void {
-    this.isAuthenticatedSubject.next(isAuthenticated)
-  }
-
-  // Get access token
   getAccessToken(): string | null {
-    return typeof window !== "undefined" ? sessionStorage.getItem("access") : null
+    if (typeof window !== "undefined") {
+      // Try from various sources
+      return (
+        sessionStorage.getItem("access") ||
+        localStorage.getItem("Bearer Token") ||
+        this.getCookie("access") ||
+        this.getCookie("Bearer Token")
+      )
+    }
+    return null
   }
 
-  // Get refresh token
   getRefreshToken(): string | null {
-    return typeof window !== "undefined" ? sessionStorage.getItem("refresh") : null
+    if (typeof window !== "undefined") {
+      return sessionStorage.getItem("refresh") || this.getCookie("refresh")
+    }
+    return null
   }
 
-  // Set tokens
+  isLoggedIn(): boolean {
+    if (typeof window !== "undefined") {
+      return !!(
+        sessionStorage.getItem("access") ||
+        localStorage.getItem("Bearer Token") ||
+        this.getCookie("access") ||
+        this.getCookie("Bearer Token")
+      )
+    }
+    return false
+  }
+
   setTokens(accessToken: string, refreshToken: string): void {
     if (typeof window !== "undefined") {
+      // Store in sessionStorage
       sessionStorage.setItem("access", accessToken)
       sessionStorage.setItem("refresh", refreshToken)
-      localStorage.setItem(this.authSecretKey, accessToken)
+
+      // Store in localStorage
+      localStorage.setItem("Bearer Token", accessToken)
+
+      // Set cookies for server-side access
+      this.setCookie("access", accessToken, 7) // 7 days expiry
+      this.setCookie("refresh", refreshToken, 30) // 30 days expiry
+      this.setCookie("Bearer Token", accessToken, 7) // 7 days expiry
     }
   }
 
-  // Set response data
-  setResponse(response: any): void {
+  // Helper to get cookie
+  private getCookie(name: string): string | null {
+    if (typeof window === "undefined") return null
+
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"))
+    return match ? match[2] : null
+  }
+
+  // Helper to set cookie
+  private setCookie(name: string, value: string, days: number): void {
+    if (typeof window === "undefined") return
+
+    let expires = ""
+    if (days) {
+      const date = new Date()
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
+      expires = "; expires=" + date.toUTCString()
+    }
+    document.cookie = name + "=" + value + expires + "; path=/"
+  }
+
+  setResponse(response: MessageResponse): void {
     if (typeof window !== "undefined") {
       const responseString = JSON.stringify(response)
       sessionStorage.setItem("setresponse", responseString)
     }
   }
 
-  // Get response data
-  getResponse(): any {
+  getResponse(): MessageResponse | null {
     if (typeof window !== "undefined") {
       const responseString = sessionStorage.getItem("setresponse")
       return responseString ? JSON.parse(responseString) : null
@@ -128,82 +125,32 @@ class AuthService {
     return null
   }
 
-  // Set logged in user
   setLoggedInUser(user: string): void {
     if (typeof window !== "undefined") {
       localStorage.setItem("loggedInUser", user)
     }
   }
 
-  // Get logged in user
   getLoggedInUser(): string | null {
-    return typeof window !== "undefined" ? localStorage.getItem("loggedInUser") : null
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("loggedInUser")
+    }
+    return null
   }
 
-  // Set role code
-  setRoleCode(id: any): void {
+  setRoleCode(roleCode: number): void {
     if (typeof window !== "undefined") {
-      localStorage.setItem("rolecode", id)
+      localStorage.setItem("rolecode", roleCode.toString())
     }
   }
 
-  // Get role code
-  getRoleCode(): any {
-    return typeof window !== "undefined" ? localStorage.getItem("rolecode") : null
-  }
-
-  // Set user profile
-  setUserProfile(profile: UserProfile): void {
-    this.userProfileSubject.next(profile)
+  getRoleCode(): number | null {
     if (typeof window !== "undefined") {
-      sessionStorage.setItem("userProfile", JSON.stringify(profile))
+      const roleCode = localStorage.getItem("rolecode")
+      return roleCode ? Number.parseInt(roleCode, 10) : null
     }
-  }
-
-  // Get user profile as observable
-  getUserProfile(): Observable<UserProfile | null> {
-    return this.userProfileSubject.asObservable()
-  }
-
-  // Get current user profile value
-  getCurrentUserProfile(): UserProfile | null {
-    return this.userProfileSubject.value
-  }
-
-  // Check if user has specific role
-  hasRole(roleCode: number): boolean {
-    const profile = this.userProfileSubject.value
-    return profile ? profile.rolecode === roleCode : false
+    return null
   }
 }
 
-// Export a singleton instance
 export const authService = new AuthService()
-
-// React hook for using auth service
-export function useAuth() {
-  const router = useRouter()
-
-  return {
-    login: authService.login.bind(authService),
-    logout: () => {
-      authService.logout()
-      router.push("/auth/login")
-    },
-    isLoggedIn: authService.isLoggedIn.bind(authService),
-    isAuthenticated: authService.isAuthenticated.bind(authService),
-    getAccessToken: authService.getAccessToken.bind(authService),
-    getRefreshToken: authService.getRefreshToken.bind(authService),
-    setTokens: authService.setTokens.bind(authService),
-    setResponse: authService.setResponse.bind(authService),
-    getResponse: authService.getResponse.bind(authService),
-    setLoggedInUser: authService.setLoggedInUser.bind(authService),
-    getLoggedInUser: authService.getLoggedInUser.bind(authService),
-    setRoleCode: authService.setRoleCode.bind(authService),
-    getRoleCode: authService.getRoleCode.bind(authService),
-    setUserProfile: authService.setUserProfile.bind(authService),
-    getUserProfile: authService.getUserProfile.bind(authService),
-    getCurrentUserProfile: authService.getCurrentUserProfile.bind(authService),
-    hasRole: authService.hasRole.bind(authService),
-  }
-}

@@ -1,34 +1,44 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-// Define paths that don't require authentication
-const publicPaths = ["/auth/login", "/auth/register", "/auth/forgot-password"]
+// Define protected routes
+const protectedRoutes = [
+  "/dashboard",
+  "/profile",
+  "/settings",
+  "/MasterPage",
+  // Add other protected routes
+]
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Check if the path is public
-  const isPublicPath = publicPaths.some((path) => pathname.startsWith(path))
+  // Check if the route is protected
+  const isProtectedRoute = protectedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`))
 
-  // Get the authentication token from the session storage
-  const token = request.cookies.get("access")?.value
-
-  // If the path requires authentication and there's no token, redirect to login
-  if (!isPublicPath && !token) {
-    const url = new URL("/auth/login", request.url)
-    url.searchParams.set("from", pathname)
-    return NextResponse.redirect(url)
+  // If it's not a protected route, allow access
+  if (!isProtectedRoute) {
+    return NextResponse.next()
   }
 
-  // If the user is authenticated and trying to access login page, redirect to dashboard
-  if (isPublicPath && token) {
-    return NextResponse.redirect(new URL("/dashboard", request.url))
+  // Check for authentication token in cookies or localStorage
+  const token = request.cookies.get("access")?.value || request.cookies.get("Bearer Token")?.value
+
+  // If no token is found, redirect to login
+  if (!token) {
+    // Create a URL for the login page
+    const loginUrl = new URL("/", request.url)
+
+    // You can add a redirect parameter to come back after login
+    loginUrl.searchParams.set("redirectTo", pathname)
+
+    return NextResponse.redirect(loginUrl)
   }
 
+  // Allow access to protected route
   return NextResponse.next()
 }
 
-// Configure the middleware to run on specific paths
 export const config = {
   matcher: [
     /*
@@ -37,7 +47,7 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
-     * - api routes (they handle their own authentication)
+     * - api routes
      */
     "/((?!_next/static|_next/image|favicon.ico|public|api).*)",
   ],

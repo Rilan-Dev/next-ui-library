@@ -31,8 +31,10 @@ export function ThemeProvider({ children, ...props }: ExtendedThemeProviderProps
   )
 }
 
+import { useTheme as useNextTheme } from "next-themes"
+
 export function useTheme() {
-  const context = React.useContext(NextThemesProvider)
+  const context = useNextTheme()
   if (!context) {
     throw new Error("useTheme must be used within a ThemeProvider")
   }
