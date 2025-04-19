@@ -1,0 +1,435 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .theme-default {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 215 20.2% 65.1%;
+
+    --radius: 0.5rem;
+  }
+
+  .theme-corporate {
+    --background: 210 50% 98%;
+    --foreground: 215 25% 27%;
+
+    --muted: 215 20% 92%;
+    --muted-foreground: 215 25% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 27%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+
+    --border: 215 32% 88%;
+    --input: 215 32% 88%;
+
+    --primary: 215 60% 25%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 215 20% 90%;
+    --secondary-foreground: 215 60% 25%;
+
+    --accent: 215 70% 50%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 215 70% 50%;
+
+    --radius: 0.4rem;
+  }
+
+  .theme-elegant {
+    --background: 260 30% 99%;
+    --foreground: 260 25% 20%;
+
+    --muted: 260 20% 92%;
+    --muted-foreground: 260 15% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 260 25% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 260 25% 20%;
+
+    --border: 260 30% 90%;
+    --input: 260 30% 90%;
+
+    --primary: 260 30% 30%;
+    --primary-foreground: 260 40% 98%;
+
+    --secondary: 260 10% 90%;
+    --secondary-foreground: 260 30% 30%;
+
+    --accent: 335 80% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 260 30% 50%;
+
+    --radius: 0.5rem;
+  }
+
+  .theme-tech {
+    --background: 200 30% 98%;
+    --foreground: 200 50% 20%;
+
+    --muted: 200 20% 92%;
+    --muted-foreground: 200 30% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 50% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 50% 20%;
+
+    --border: 200 30% 90%;
+    --input: 200 30% 90%;
+
+    --primary: 200 70% 30%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 20% 95%;
+    --secondary-foreground: 200 70% 30%;
+
+    --accent: 160 80% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 200 70% 40%;
+
+    --radius: 0.375rem;
+  }
+
+  .theme-warm {
+    --background: 25 30% 98%;
+    --foreground: 25 50% 20%;
+
+    --muted: 25 20% 92%;
+    --muted-foreground: 25 30% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 50% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 25 50% 20%;
+
+    --border: 25 30% 90%;
+    --input: 25 30% 90%;
+
+    --primary: 25 70% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 25 30% 95%;
+    --secondary-foreground: 25 70% 45%;
+
+    --accent: 45 90% 50%;
+    --accent-foreground: 25 80% 10%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 25 70% 50%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 85.7% 97.3%;
+
+    --ring: 217.2 32.6% 17.5%;
+  }
+
+  /* New Royal Blue Gradient Theme - Updated to match reference image */
+  .theme-royal-blue {
+    --background: 0 0% 96%;
+    --foreground: 0 0% 13%;
+
+    --muted: 210 20% 92%;
+    --muted-foreground: 215 25% 40%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 13%;
+
+    --border: 0 0% 0% / 0.12;
+    --input: 0 0% 0% / 0.12;
+
+    /* Updated primary color to match the reference blue */
+    --primary: 201 100% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 26%;
+    --secondary-foreground: 0 0% 100%;
+
+    --accent: 201 100% 45%;
+    --accent-foreground: 0 0% 13%;
+
+    --destructive: 0 68% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 122 39% 49%;
+    --warning: 36 100% 50%;
+    --info: 201 100% 45%;
+
+    --ring: 201 100% 35%;
+
+    --radius: 0.5rem;
+  }
+
+  /* New Sky Blue Dark Theme */
+  .theme-sky-blue-dark {
+    --background: 0 0% 19%;
+    --foreground: 0 0% 100%;
+
+    --muted: 0 0% 26%;
+    --muted-foreground: 0 0% 70%;
+
+    --popover: 0 0% 26%;
+    --popover-foreground: 0 0% 100%;
+
+    --card: 0 0% 26%;
+    --card-foreground: 0 0% 100%;
+
+    --border: 0 0% 100% / 0.12;
+    --input: 0 0% 100% / 0.12;
+
+    --primary: 207 90% 77%;
+    --primary-foreground: 0 0% 13%;
+
+    --secondary: 200 18% 73%;
+    --secondary-foreground: 0 0% 13%;
+
+    --accent: 217 100% 75%;
+    --accent-foreground: 0 0% 13%;
+
+    --destructive: 0 54% 68%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 122 39% 70%;
+    --warning: 36 100% 65%;
+    --info: 207 90% 67%;
+
+    --ring: 207 90% 77%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Theme transition */
+.theme-transition {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Enhanced theme transitions */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Prevent transition on page load */
+.no-transition,
+.no-transition * {
+  transition: none !important;
+}
+
+/* Dark mode overrides for inputs and buttons */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 2px hsla(var(--ring) / 0.3);
+}
+
+/* Typography adjustments per theme */
+.theme-corporate {
+  --font-sans: "Inter", sans-serif;
+}
+
+.theme-elegant {
+  --font-sans: "Playfair Display", serif;
+  letter-spacing: 0.01em;
+}
+
+.theme-tech {
+  --font-sans: "Roboto Mono", monospace;
+  letter-spacing: -0.02em;
+}
+
+.theme-warm {
+  --font-sans: "Nunito", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Gradient effects for the new themes */
+.theme-royal-blue {
+  --font-sans: "Roboto", sans-serif;
+
+  /* Updated gradient backgrounds to match reference image */
+  --gradient-primary: linear-gradient(to bottom, #0288d1, #01579b);
+  --gradient-secondary: linear-gradient(to bottom, #039be5, #0277bd);
+  --gradient-accent: linear-gradient(to bottom, #29b6f6, #0288d1);
+  --gradient-sidebar: linear-gradient(to bottom, #0288d1, #01579b);
+  --gradient-navbar: linear-gradient(to right, #0288d1, #01579b);
+  --gradient-card: linear-gradient(to bottom, #ffffff, #f5f5f5);
+  --gradient-button-hover: linear-gradient(to bottom, #039be5, #0277bd);
+}
+
+.theme-royal-blue .gradient-button {
+  background: var(--gradient-primary);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.theme-royal-blue .gradient-button:hover {
+  background: var(--gradient-button-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.theme-royal-blue .gradient-card {
+  background: linear-gradient(to bottom, #ffffff, #f5f5f5);
+  border: 1px solid rgba(2, 136, 209, 0.1);
+  transition: all 0.3s ease;
+}
+
+.theme-royal-blue .gradient-card:hover {
+  box-shadow: 0 8px 16px rgba(2, 136, 209, 0.1);
+  transform: translateY(-2px);
+}
+
+.theme-royal-blue .gradient-header {
+  background: var(--gradient-primary);
+  color: white;
+}
+
+.theme-sky-blue-dark {
+  --font-sans: "Roboto", sans-serif;
+
+  /* Enhanced gradient backgrounds for components */
+  --gradient-primary: linear-gradient(135deg, hsl(207, 90%, 77%), hsl(217, 100%, 75%));
+  --gradient-secondary: linear-gradient(135deg, hsl(207, 90%, 67%), hsl(207, 90%, 47%));
+  --gradient-accent: linear-gradient(135deg, hsl(217, 100%, 75%), hsl(200, 90%, 70%));
+  --gradient-sidebar: linear-gradient(180deg, hsl(207, 90%, 27%), hsl(217, 70%, 17%));
+  --gradient-navbar: linear-gradient(90deg, hsl(207, 90%, 27%), hsl(217, 70%, 37%));
+  --gradient-card: linear-gradient(135deg, hsl(0, 0%, 26%), hsl(0, 0%, 20%));
+  --gradient-button-hover: linear-gradient(135deg, hsl(207, 90%, 72%), hsl(217, 100%, 70%));
+}
+
+.theme-sky-blue-dark .gradient-button {
+  background: var(--gradient-primary);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.theme-sky-blue-dark .gradient-button:hover {
+  background: var(--gradient-button-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.theme-sky-blue-dark .gradient-card {
+  background: linear-gradient(135deg, hsl(0, 0%, 26%), hsl(0, 0%, 20%));
+  border: 1px solid hsl(0, 0%, 30%);
+  transition: all 0.3s ease;
+}
+
+.theme-sky-blue-dark .gradient-card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.theme-sky-blue-dark .gradient-header {
+  background: var(--gradient-primary);
+  color: hsl(0, 0%, 13%);
+}
+
+/* Add gradient transitions for both themes */
+.theme-royal-blue .gradient-transition,
+.theme-sky-blue-dark .gradient-transition {
+  transition: background 0.5s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
